@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
 <title>Dienstwünsche ITS</title>
 <style>
-:root{--ink:#1c2430;--mute:#667085;--line:#cfd5dd;--bg:#f4f5f7;--navy:#1f3864;--we:#f2dcdb;--FD:#ffff00;--SD:#ffc000;--ND:#0070c0;--F:#c6e0b4}
+:root{--ink:#1c2430;--mute:#667085;--line:#cfd5dd;--bg:#f4f5f7;--navy:#1f3864;--we:#f2dcdb;--FD:#ffff00;--SD:#ffc000;--ND:#0070c0;--F:#c6e0b4;--U:#ff0000;--FB:#ff66ff}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
@@ -32,7 +32,7 @@ button{-webkit-appearance:none;appearance:none}
 .kal button.we{background:var(--we)}
 .kal button .t{font-size:13px}
 .kal button .c{font-size:12px;font-weight:700;min-height:15px}
-.kal button.w-FD{background:var(--FD)}.kal button.w-SD{background:var(--SD)}.kal button.w-ND{background:var(--ND);color:#fff}.kal button.w-frei{background:var(--F)}
+.kal button.w-FD{background:var(--FD)}.kal button.w-SD{background:var(--SD)}.kal button.w-ND{background:var(--ND);color:#fff}.kal button.w-frei{background:var(--F)}.kal button.w-U{background:var(--U);color:#fff}.kal button.w-FB{background:var(--FB)}
 .leer{visibility:hidden}
 .knopf{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;margin-top:8px}
 #text{font-family:ui-monospace,Menlo,monospace;font-size:16px;height:110px}
@@ -57,9 +57,11 @@ button{-webkit-appearance:none;appearance:none}
       <button data-p="SD" style="background:var(--SD)">SD</button>
       <button data-p="ND" style="background:var(--ND);color:#fff">ND</button>
       <button data-p="frei" style="background:var(--F)">frei</button>
+      <button data-p="U" style="background:var(--U);color:#fff" title="Urlaub melden (zum Abgleich mit dem Plan)">U</button>
+      <button data-p="FB" style="background:var(--FB)" title="Fortbildung melden (zum Abgleich mit dem Plan)">FB</button>
       <button data-p="wichtig" title="Wunsch als besonders wichtig markieren" aria-label="wichtig">★</button>
     </div>
-    <p class="hint" style="margin:-4px 0 8px">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. „frei“ am Wochenende gilt immer für das ganze Wochenende, mit angrenzenden Feiertagen.</p>
+    <p class="hint" style="margin:-4px 0 8px">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. „frei“ am Wochenende gilt immer für das ganze Wochenende, mit angrenzenden Feiertagen. U (Urlaub) und FB (Fortbildung) sind keine Wünsche: Trag sie ein, wenn sie schon feststehen – sie werden nur mit dem Dienstplan abgeglichen, es gilt der Plan.</p>
     <div class="kal" id="kal"></div>
   </div>
 
@@ -154,6 +156,7 @@ $("kal").onclick=e=>{
   const tage=gekoppelt?block:[t];
   if(pinsel==="wichtig"){
     if(!wunsch[t]){melde("Erst einen Wunsch auf diesen Tag setzen, dann mit ★ markieren.",true);return;}
+    if(wunsch[t]==="U"||wunsch[t]==="FB"){melde("U und FB sind keine Wünsche und können nicht mit ★ markiert werden.",true);return;}
     const an=!wichtig.has(t);
     // Nur ein Wunsch pro Monat darf besonders wichtig sein; ein neuer ★ ersetzt den bisherigen.
     const vorher=[...wichtig].filter(x=>!tage.includes(x));
