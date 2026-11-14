@@ -23,7 +23,7 @@ button{-webkit-appearance:none;appearance:none}
 .zeile{display:flex;gap:10px;flex-wrap:wrap}
 .zeile>div{flex:1 1 160px;min-width:0}
 .pinsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
-.pinsel .trenner{grid-column:1/-1;font-size:12px;color:var(--mute);margin:2px 0 -2px}
+.pinsel .trenner{grid-column:span 2;font-size:12px;color:var(--mute);margin:4px 0 -4px;line-height:1.25}
 .pinsel button{min-width:0;height:46px;padding:0 4px;color:var(--ink);font-size:16px;font-weight:700;border:none;border-radius:10px;background:#fff;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.18),inset 0 0 0 1px rgba(16,24,40,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent;transition:transform .08s}
 .pinsel button:active{transform:scale(.96)}
 .pinsel button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--navy)}
@@ -59,7 +59,8 @@ button{-webkit-appearance:none;appearance:none}
       <button data-p="SD" style="background:var(--SD)">SD</button>
       <button data-p="ND" style="background:var(--ND);color:#fff">ND</button>
       <button data-p="frei" style="background:var(--F)">frei</button>
-      <div class="trenner">Schon fest (nur zum Abgleich) · Wunsch markieren</div>
+      <div class="trenner">Urlaub/Fortbildung, schon fest – kein Wunsch</div>
+      <div class="trenner">Wunsch als wichtig markieren</div>
       <button data-p="U" style="background:var(--U);color:#fff" title="Urlaub melden (zum Abgleich mit dem Plan)">U</button>
       <button data-p="FB" style="background:var(--FB)" title="Fortbildung melden (zum Abgleich mit dem Plan)">FB</button>
       <button data-p="wichtig" title="Wunsch als besonders wichtig markieren" aria-label="wichtig">★ wichtig</button>
