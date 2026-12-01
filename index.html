@@ -10,6 +10,8 @@
 :root{--ink:#1c2430;--mute:#667085;--line:#cfd5dd;--bg:#f4f5f7;--navy:#1f3864;--we:#f2dcdb;--FD:#ffff00;--SD:#ffc000;--ND:#0070c0;--F:#c6e0b4;--U:#ff0000;--FB:#ff66ff}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Doppeltipp-Zoom (iOS) aus, Zwei-Finger-Zoom bleibt */
+*{touch-action:manipulation}
 body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
 main{max-width:640px;margin:0 auto;padding:16px}
 h1{font-size:20px;margin:0 0 4px}
