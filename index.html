@@ -107,11 +107,20 @@ function offeneMonate(heute){
     const f=iso(frist.getFullYear(),frist.getMonth()+1,15);
     if(tag<=f)liste.push({wert:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`,text:`${MONATE[d.getMonth()]} ${d.getFullYear()}`,frist:f});
   }
-  return liste;
+  // Nachträglich freigegebene Monate (ohne Frist, bis sie hier wieder entfernt werden)
+  for(const w of NACHTRAEGLICH){
+    if(liste.some(o=>o.wert===w))continue;
+    const [y,m]=w.split("-").map(Number);
+    liste.push({wert:w,text:`${MONATE[m-1]} ${y}`,frist:"",nachtraeglich:true});
+  }
+  return liste.sort((a,b)=>a.wert.localeCompare(b.wert));
 }
+const NACHTRAEGLICH=["2027-01"];
 const angebot=offeneMonate(new Date());
 $("monat").innerHTML=angebot.map(o=>`<option value="${o.wert}" data-frist="${o.frist}">${o.text}</option>`).join("");
-const fristText=()=>{const o=$("monat").selectedOptions[0];if(!o)return "";const f=o.dataset.frist;return `Abgabe bis ${f.slice(8)}.${f.slice(5,7)}.${f.slice(0,4)}`;};
+// Vorbelegt bleibt der früheste reguläre Monat.
+{const r=angebot.find(o=>!o.nachtraeglich);if(r)$("monat").value=r.wert;}
+const fristText=()=>{const o=$("monat").selectedOptions[0];if(!o)return "";const f=o.dataset.frist;if(!f)return "Nachträglich freigegeben – bitte möglichst bald abschicken";return `Abgabe bis ${f.slice(8)}.${f.slice(5,7)}.${f.slice(0,4)}`;};
 
 function zeichne(){
   $("frist").textContent=fristText();
