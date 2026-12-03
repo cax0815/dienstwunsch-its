@@ -29,7 +29,7 @@ button{-webkit-appearance:none;appearance:none}
 .pinsel button{min-width:0;height:46px;padding:0 4px;color:var(--ink);font-size:16px;font-weight:700;border:none;border-radius:10px;background:#fff;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.18),inset 0 0 0 1px rgba(16,24,40,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent;transition:transform .08s}
 .pinsel button:active{transform:scale(.96)}
 .pinsel button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--navy)}
-.pinsel button[data-p="wichtig"]{grid-column:span 2;color:#c55a11;font-size:15px}
+.pinsel button[data-p="wichtig"]{grid-column:span 4;color:#c55a11;font-size:15px}
 .kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .kal .k{font-size:12px;color:var(--mute);text-align:center;padding:2px 0}
 .kal button{height:48px;min-width:0;color:var(--ink);border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
@@ -61,14 +61,10 @@ button{-webkit-appearance:none;appearance:none}
       <button data-p="SD" style="background:var(--SD)">SD</button>
       <button data-p="ND" style="background:var(--ND);color:#fff">ND</button>
       <button data-p="frei" style="background:var(--F)">frei</button>
-      <div class="trenner">Urlaub/Fortbildung, schon fest – kein Wunsch</div>
-      <div class="trenner">Wunsch als wichtig markieren</div>
-      <button data-p="U" style="background:var(--U);color:#fff" title="Urlaub melden (zum Abgleich mit dem Plan)">U</button>
-      <button data-p="FB" style="background:var(--FB)" title="Fortbildung melden (zum Abgleich mit dem Plan)">FB</button>
       <button data-p="wichtig" title="Wunsch als besonders wichtig markieren" aria-label="wichtig">★ wichtig</button>
     </div>
     <div class="kal" id="kal"></div>
-    <p class="hint" style="margin:10px 0 0">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. Wochenenden werden wie in der Dienstplanung automatisch mit belegt: FD oder frei am Freitag = Wochenende frei; SD am Freitag = Tagdienst (FD) Sa und So und umgekehrt; ND an Fr, Sa oder So = ND Fr bis So, ND an Mo, Di, Mi oder Do = ND Mo bis Do; frei an Sa oder So = ganzes Wochenende frei (mit angrenzenden Feiertagen). U (Urlaub) und FB (Fortbildung) sind keine Wünsche: Trag sie ein, wenn sie schon feststehen – sie werden nur mit dem Dienstplan abgeglichen, es gilt der Plan.</p>
+    <p class="hint" style="margin:10px 0 0">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. Wochenenden werden wie in der Dienstplanung automatisch mit belegt: FD oder frei am Freitag = Wochenende frei; SD am Freitag = Tagdienst (FD) Sa und So und umgekehrt; ND an Fr, Sa oder So = ND Fr bis So, ND an Mo, Di, Mi oder Do = ND Mo bis Do; frei an Sa oder So = ganzes Wochenende frei (mit angrenzenden Feiertagen).</p>
   </div>
 
   <div class="card">
@@ -204,7 +200,6 @@ $("kal").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;const t=+b.dataset.t;
   if(pinsel==="wichtig"){
     if(!wunsch[t]){melde("Erst einen Wunsch auf diesen Tag setzen, dann mit ★ markieren.",true);return;}
-    if(wunsch[t]==="U"||wunsch[t]==="FB"){melde("U und FB sind keine Wünsche und können nicht mit ★ markiert werden.",true);return;}
     const tage=gekoppelteTage(t),an=!wichtig.has(t);
     // Nur ein Wunsch pro Monat darf besonders wichtig sein; ein neuer ★ ersetzt den bisherigen.
     const vorher=[...wichtig].filter(x=>!tage.includes(x));
