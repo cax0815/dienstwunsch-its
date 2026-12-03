@@ -117,7 +117,7 @@ function offeneMonate(heute){
   }
   return liste.sort((a,b)=>a.wert.localeCompare(b.wert));
 }
-const NACHTRAEGLICH=["2027-01"];
+const NACHTRAEGLICH=[];
 const angebot=offeneMonate(new Date());
 $("monat").innerHTML=angebot.map(o=>`<option value="${o.wert}" data-frist="${o.frist}">${o.text}</option>`).join("");
 // Vorbelegt bleibt der früheste reguläre Monat.
