@@ -64,7 +64,7 @@ button{-webkit-appearance:none;appearance:none}
       <button data-p="wichtig" title="Wunsch als besonders wichtig markieren" aria-label="wichtig">★ wichtig</button>
     </div>
     <div class="kal" id="kal"></div>
-    <p class="hint" style="margin:10px 0 0">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. Wochenenden werden wie in der Dienstplanung automatisch mit belegt: FD oder frei am Freitag = Wochenende frei; SD am Freitag = Tagdienst (FD) Sa und So und umgekehrt; ND an Fr, Sa oder So = ND Fr bis So, ND an Mo, Di, Mi oder Do = ND Mo bis Do; frei an Sa oder So = ganzes Wochenende frei (mit angrenzenden Feiertagen).</p>
+    <p class="hint" style="margin:10px 0 0">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. Wochenenden werden wie in der Dienstplanung automatisch mit belegt: FD oder frei am Freitag = Wochenende frei; SD am Freitag = Tagdienst (FD) Sa und So und umgekehrt; ND an Fr, Sa oder So = ND Fr bis So, ND an Mo, Di, Mi oder Do = ND Mo bis Do; frei an Sa oder So = ganzes Wochenende frei.</p>
   </div>
 
   <div class="card">
@@ -151,29 +151,22 @@ function pruefe(){
 
 $("pinsel").onclick=e=>{const b=e.target.closest("button");if(!b)return;pinsel=b.dataset.p;document.querySelectorAll("#pinsel button").forEach(x=>x.classList.toggle("on",x===b));};
 document.querySelector('#pinsel [data-p="FD"]').classList.add("on");
-// Freie Tage am Stück (Wochenende mit angrenzenden Feiertagen) sind ein Wunsch und werden gemeinsam gesetzt.
-function freiBlock(t){
-  const [y,m]=$("monat").value.split("-").map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();
-  const frei=d=>{const s=iso(y,m,d),wd=new Date(s+"T00:00Z").getUTCDay();return wd===0||wd===6||feiertag(s);};
-  if(!frei(t))return [t];
-  let a=t,b=t;
-  while(a>1&&frei(a-1))a--;
-  while(b<n&&frei(b+1))b++;
-  return Array.from({length:b-a+1},(_,i)=>a+i);
-}
 // Wochenenden wie in der Dienstplanung: Fr FD/frei = WE frei, Fr SD = WE FD (und umgekehrt), ND Fr bis So.
-// Gruppe = freier Block mit Sa/So (mit angrenzenden Feiertagen) plus der Freitag davor, wenn er ein Arbeitstag ist.
+// Gruppe = Fr, Sa, So derselben Woche (nur Tage dieses Monats), ohne angrenzende Feiertage.
+// Feiertage Mo bis Do am Stück: „frei“ gilt für alle zusammen.
 function weGruppe(t){
   const [y,m]=$("monat").value.split("-").map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();
-  const wd=d=>new Date(iso(y,m,d)+"T00:00Z").getUTCDay(),frei=d=>{const x=wd(d);return x===0||x===6||feiertag(iso(y,m,d));};
-  let block;
-  if(frei(t))block=freiBlock(t);
-  else if(wd(t)===5&&t<n&&frei(t+1))block=freiBlock(t+1);
-  else return null;
-  // Feiertage ohne Wochenende: nur „frei“ gilt für den ganzen Block
-  if(!block.some(d=>wd(d)===0||wd(d)===6))return {fr:0,block,we:false};
-  const v=block[0]-1,fr=v>=1&&wd(v)===5&&!frei(v)?v:0;
-  return {fr,block,we:true};
+  const wd=d=>new Date(iso(y,m,d)+"T00:00Z").getUTCDay(),x=wd(t);
+  if(x===5||x===6||x===0){
+    const fr=x===5?t:x===6?t-1:t-2;
+    return {fr:fr>=1?fr:0,block:[fr+1,fr+2].filter(d=>d>=1&&d<=n),we:true};
+  }
+  const fei=d=>d>=1&&d<=n&&wd(d)>=1&&wd(d)<=4&&feiertag(iso(y,m,d));
+  if(!fei(t))return null;
+  let a=t,b=t;
+  while(fei(a-1))a--;
+  while(fei(b+1))b++;
+  return {fr:0,block:Array.from({length:b-a+1},(_,i)=>a+i),we:false};
 }
 // ND-Blöcke wie in der Dienstplanung: Mo bis Do oder Fr bis So derselben Woche (nur Tage dieses Monats).
 function ndBlock(t){
