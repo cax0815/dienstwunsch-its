@@ -64,7 +64,7 @@ button{-webkit-appearance:none;appearance:none}
       <button data-p="wichtig" title="Wunsch als besonders wichtig markieren" aria-label="wichtig">★ wichtig</button>
     </div>
     <div class="kal" id="kal"></div>
-    <p class="hint" style="margin:10px 0 0">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. Wochenenden werden wie in der Dienstplanung automatisch mit belegt: FD oder frei am Freitag = Wochenende frei; SD am Freitag = Tagdienst (FD) Sa und So und umgekehrt; ND an Fr, Sa oder So = ND Fr bis So, ND an Mo, Di, Mi oder Do = ND Mo bis Do; frei an Sa oder So = ganzes Wochenende frei. Ostern (Karfreitag bis Ostermontag) und Weihnachten (24. bis 26.12.) samt dem Wochenende daran: keine Kopplung, einzelne Tage möglich; nur FD an Sa, So oder Feiertag = SD am Werktag davor.</p>
+    <p class="hint" style="margin:10px 0 0">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. Wochenenden werden wie in der Dienstplanung automatisch mit belegt: FD oder frei am Freitag = Wochenende frei; SD am Freitag = Tagdienst (FD) Sa und So und umgekehrt; ND an Fr, Sa oder So = ND Fr bis So, ND an Mo, Di, Mi oder Do = ND Mo bis Do; frei an Sa oder So = ganzes Wochenende frei. Ostern (Karfreitag bis Ostermontag) und Weihnachten (24. bis 26.12.) samt dem Wochenende daran: keine Kopplung, einzelne Tage möglich; nur FD an einem Samstag oder Feiertag direkt nach einem Werktag = SD an diesem Werktag.</p>
   </div>
 
   <div class="card">
@@ -169,7 +169,7 @@ function weGruppe(t){
   return {fr:0,block:Array.from({length:b-a+1},(_,i)=>a+i),we:false};
 }
 // Ostern (Karfreitag bis Ostermontag) und Weihnachten (24. bis 26.12.), dazu das ganze Fr–So, das einen dieser Tage berührt:
-// keine Kopplung, einzelne Tage wählbar. Nur FD an Sa, So oder Feiertag = SD am Werktag davor.
+// keine Kopplung, einzelne Tage wählbar. Nur FD an einem Sa/Feiertag direkt nach einem Werktag = SD an diesem Werktag.
 // Tage werden als Zahl im gewählten Monat gerechnet, auch über den Monatsrand (0, -1, 32 …).
 const ym=()=>$("monat").value.split("-").map(Number);
 const wtag=d=>{const [y,m]=ym();return new Date(iso(y,m,d)+"T00:00Z").getUTCDay();};
@@ -184,7 +184,6 @@ function festZeit(d){
   const fr=x===5?d:x===6?d-1:d-2;
   return festtag(fr)||festtag(fr+1)||festtag(fr+2);
 }
-function vorWerktag(d){let v=d-1;while(!werktag(v))v--;return v;}
 // ND-Blöcke wie in der Dienstplanung: Mo bis Do oder Fr bis So derselben Woche (nur Tage dieses Monats, ohne Festzeit).
 function ndBlock(t){
   const [y,m]=ym(),n=new Date(Date.UTC(y,m,0)).getUTCDate();
@@ -195,8 +194,9 @@ function ndBlock(t){
 // Was ein Wunsch p am Tag t für den ganzen ND-Block bzw. das ganze Wochenende bedeutet (Tag -> Code, null = Wunsch dort entfernen).
 function weBelegung(t,p){
   if(festZeit(t)){
-    if(p!=="FD"||werktag(t))return null;
-    const v=vorWerktag(t),r={[t]:"FD"};if(v>=1)r[v]="SD";return r;
+    // Nur ein Sa/Feiertag direkt nach einem Werktag koppelt dessen SD
+    if(p!=="FD"||werktag(t)||!werktag(t-1))return null;
+    const r={[t]:"FD"};if(t>1)r[t-1]="SD";return r;
   }
   if(p==="ND"){const r={};for(const x of ndBlock(t))r[x]="ND";return r;}
   const g=weGruppe(t);if(!g||!["FD","SD","ND","frei"].includes(p)||(!g.we&&p!=="frei"))return null;
@@ -228,7 +228,7 @@ $("kal").onclick=e=>{
       if(r[t]===wunsch[t]){
         for(const x of Object.keys(r).map(Number))if(r[x]&&wunsch[x]===r[x]){delete wunsch[x];wichtig.delete(x);}
         // SD am Werktag bleibt, solange ein anderes Fest-FD noch darauf zeigt
-        for(const x of Object.keys(wunsch).map(Number))if(wunsch[x]==="FD"&&festZeit(x)&&!werktag(x)){const v=vorWerktag(x);if(r[v]==="SD"&&!wunsch[v])wunsch[v]="SD";}
+        for(const x of Object.keys(wunsch).map(Number))if(wunsch[x]==="FD"&&festZeit(x)&&!werktag(x)&&werktag(x-1)){const v=x-1;if(r[v]==="SD"&&!wunsch[v])wunsch[v]="SD";}
       }
       else for(const x of Object.keys(r).map(Number)){if(r[x])wunsch[x]=r[x];else{delete wunsch[x];wichtig.delete(x);}}
     }else if(wunsch[t]===pinsel){delete wunsch[t];wichtig.delete(t);}
