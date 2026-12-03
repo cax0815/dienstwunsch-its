@@ -64,7 +64,7 @@ button{-webkit-appearance:none;appearance:none}
       <button data-p="wichtig" title="Wunsch als besonders wichtig markieren" aria-label="wichtig">★ wichtig</button>
     </div>
     <div class="kal" id="kal"></div>
-    <p class="hint" style="margin:10px 0 0">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. Wochenenden werden wie in der Dienstplanung automatisch mit belegt: FD oder frei am Freitag = Wochenende frei; SD am Freitag = Tagdienst (FD) Sa und So und umgekehrt; ND an Fr, Sa oder So = ND Fr bis So, ND an Mo, Di, Mi oder Do = ND Mo bis Do; frei an Sa oder So = ganzes Wochenende frei.</p>
+    <p class="hint" style="margin:10px 0 0">★ antippen und dann einen Tag mit Wunsch: Der Wunsch gilt als besonders wichtig. Pro Monat ist nur ein ★ möglich. Nochmal antippen nimmt die Markierung zurück. Wochenenden werden wie in der Dienstplanung automatisch mit belegt: FD oder frei am Freitag = Wochenende frei; SD am Freitag = Tagdienst (FD) Sa und So und umgekehrt; ND an Fr, Sa oder So = ND Fr bis So, ND an Mo, Di, Mi oder Do = ND Mo bis Do; frei an Sa oder So = ganzes Wochenende frei. Ostern (Karfreitag bis Ostermontag) und Weihnachten (24. bis 26.12.) samt dem Wochenende daran: keine Kopplung, einzelne Tage möglich; nur FD an Sa, So oder Feiertag = SD am Werktag davor.</p>
   </div>
 
   <div class="card">
@@ -168,14 +168,36 @@ function weGruppe(t){
   while(fei(b+1))b++;
   return {fr:0,block:Array.from({length:b-a+1},(_,i)=>a+i),we:false};
 }
-// ND-Blöcke wie in der Dienstplanung: Mo bis Do oder Fr bis So derselben Woche (nur Tage dieses Monats).
+// Ostern (Karfreitag bis Ostermontag) und Weihnachten (24. bis 26.12.), dazu das ganze Fr–So, das einen dieser Tage berührt:
+// keine Kopplung, einzelne Tage wählbar. Nur FD an Sa, So oder Feiertag = SD am Werktag davor.
+// Tage werden als Zahl im gewählten Monat gerechnet, auch über den Monatsrand (0, -1, 32 …).
+const ym=()=>$("monat").value.split("-").map(Number);
+const wtag=d=>{const [y,m]=ym();return new Date(iso(y,m,d)+"T00:00Z").getUTCDay();};
+const werktag=d=>{const [y,m]=ym(),x=wtag(d);return x!==0&&x!==6&&!feiertag(iso(y,m,d));};
+function festtag(d){
+  const [y,m]=ym(),s=iso(y,m,d),o=ostern(+s.slice(0,4)),j=s.slice(0,4);
+  return [plusTage(o,-2),plusTage(o,-1),o,plusTage(o,1),j+"-12-24",j+"-12-25",j+"-12-26"].includes(s);
+}
+function festZeit(d){
+  if(festtag(d))return true;
+  const x=wtag(d);if(x!==5&&x!==6&&x!==0)return false;
+  const fr=x===5?d:x===6?d-1:d-2;
+  return festtag(fr)||festtag(fr+1)||festtag(fr+2);
+}
+function vorWerktag(d){let v=d-1;while(!werktag(v))v--;return v;}
+// ND-Blöcke wie in der Dienstplanung: Mo bis Do oder Fr bis So derselben Woche (nur Tage dieses Monats, ohne Festzeit).
 function ndBlock(t){
-  const [y,m]=$("monat").value.split("-").map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();
-  const wd=(new Date(iso(y,m,t)+"T00:00Z").getUTCDay()+6)%7,start=wd<=3?t-wd:t-wd+4,laenge=wd<=3?4:3;
-  return Array.from({length:laenge},(_,i)=>start+i).filter(d=>d>=1&&d<=n);
+  const [y,m]=ym(),n=new Date(Date.UTC(y,m,0)).getUTCDate();
+  if(festZeit(t))return [t];
+  const wd=(wtag(t)+6)%7,start=wd<=3?t-wd:t-wd+4,laenge=wd<=3?4:3;
+  return Array.from({length:laenge},(_,i)=>start+i).filter(d=>d>=1&&d<=n&&!festZeit(d));
 }
 // Was ein Wunsch p am Tag t für den ganzen ND-Block bzw. das ganze Wochenende bedeutet (Tag -> Code, null = Wunsch dort entfernen).
 function weBelegung(t,p){
+  if(festZeit(t)){
+    if(p!=="FD"||werktag(t))return null;
+    const v=vorWerktag(t),r={[t]:"FD"};if(v>=1)r[v]="SD";return r;
+  }
   if(p==="ND"){const r={};for(const x of ndBlock(t))r[x]="ND";return r;}
   const g=weGruppe(t);if(!g||!["FD","SD","ND","frei"].includes(p)||(!g.we&&p!=="frei"))return null;
   const {fr,block}=g,r={};
@@ -203,13 +225,17 @@ $("kal").onclick=e=>{
     const r=weBelegung(t,pinsel),vorher={...wunsch};
     if(r){
       // Nochmal derselbe Wunsch: das ganze gekoppelte Wochenende entfernen
-      if(r[t]===wunsch[t]){for(const x of Object.keys(r).map(Number))if(r[x]&&wunsch[x]===r[x]){delete wunsch[x];wichtig.delete(x);}}
+      if(r[t]===wunsch[t]){
+        for(const x of Object.keys(r).map(Number))if(r[x]&&wunsch[x]===r[x]){delete wunsch[x];wichtig.delete(x);}
+        // SD am Werktag bleibt, solange ein anderes Fest-FD noch darauf zeigt
+        for(const x of Object.keys(wunsch).map(Number))if(wunsch[x]==="FD"&&festZeit(x)&&!werktag(x)){const v=vorWerktag(x);if(r[v]==="SD"&&!wunsch[v])wunsch[v]="SD";}
+      }
       else for(const x of Object.keys(r).map(Number)){if(r[x])wunsch[x]=r[x];else{delete wunsch[x];wichtig.delete(x);}}
     }else if(wunsch[t]===pinsel){delete wunsch[t];wichtig.delete(t);}
     else wunsch[t]=pinsel;
     // Wird ein Tag eines ND-Blocks geändert, entfallen die übrigen ND dieses Blocks (ND sind immer gekoppelt).
     for(const x of Object.keys(vorher).map(Number))
-      if(vorher[x]==="ND"&&wunsch[x]!=="ND")for(const y of ndBlock(x))if(wunsch[y]==="ND"&&!(r&&r[y]==="ND")){delete wunsch[y];wichtig.delete(y);}
+      if(vorher[x]==="ND"&&wunsch[x]!=="ND"&&!festZeit(x))for(const y of ndBlock(x))if(wunsch[y]==="ND"&&!(r&&r[y]==="ND")){delete wunsch[y];wichtig.delete(y);}
     melde("");
   }
   zeichne();
